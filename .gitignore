@@ -1,0 +1,40 @@
+#--------------------------------------------------------------------
+# System Files
+#--------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+
+#--------------------------------------------------------------------
+# CodeIgniter 4 Specific
+#--------------------------------------------------------------------
+.env
+*.env
+/vendor/
+
+# Writable folder contents (cache, session, logs, etc.)
+/writable/cache/*
+/writable/debugbar/*
+/writable/logs/*
+/writable/session/*
+/writable/uploads/*
+!/writable/cache/index.html
+!/writable/debugbar/index.html
+!/writable/logs/index.html
+!/writable/session/index.html
+!/writable/uploads/index.html
+!/writable/cache/.htaccess
+!/writable/debugbar/.htaccess
+!/writable/logs/.htaccess
+!/writable/session/.htaccess
+!/writable/uploads/.htaccess
+
+#--------------------------------------------------------------------
+# IDE & Temporary Files
+#--------------------------------------------------------------------
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp

@@ -1,0 +1,16 @@
+user login koperasi
+
+Admin/operator login
+user : admin  paswd : admin     (administrator)
+       user         : user      (operator/cs koperasi)
+       pinjaman     : pijaman   (kredit)
+
+
+Member Login
+user  : ahmad  pswd : ahmad
+
+
+User dan Password database mysql
+User: root
+Pass: password
+Database: koperasi_db

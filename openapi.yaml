@@ -1,0 +1,3442 @@
+openapi: 3.0.0
+info:
+  title: Koperasi Application API
+  description: API Documentation for the Koperasi Monolithic Application (CodeIgniter 4).
+  version: 1.0.0
+security:
+  - bearerAuth: []
+servers:
+  - url: http://localhost:8080
+    description: Local Development Server
+tags:
+  - name: Authentication
+    description: Login and Session Management
+  - name: Authentication API Koperasi
+    description: API khusus untuk otentikasi dan pembuatan Token JWT
+  - name: API Koperasi
+    description: Kumpulan API Sandbox untuk transaksi Koperasi
+  - name: Anggota
+    description: Data Anggota Operations
+  - name: Transaksi Kas
+    description: Operations related to Kas (Pemasukan, Pengeluaran, Transfer)
+  - name: Simpanan
+    description: Operations related to Simpanan
+  - name: Pinjaman
+    description: Operations related to Pinjaman
+  - name: Angsuran
+    description: Automatically generated tag for Angsuran
+  - name: Angsuran Detail
+    description: Automatically generated tag for Angsuran Detail
+  - name: Angsuran Lunas
+    description: Automatically generated tag for Angsuran Lunas
+  - name: Bayar
+    description: Automatically generated tag for Bayar
+  - name: Cetak
+    description: Automatically generated tag for Cetak
+  - name: Cetak Angsuran
+    description: Automatically generated tag for Cetak Angsuran
+  - name: Cetak Lunas
+    description: Automatically generated tag for Cetak Lunas
+  - name: Cetak Penarikan
+    description: Automatically generated tag for Cetak Penarikan
+  - name: Cetak Pengajuan
+    description: Automatically generated tag for Cetak Pengajuan
+  - name: Cetak Pinjaman
+    description: Automatically generated tag for Cetak Pinjaman
+  - name: Cetak Pinjaman Detail
+    description: Automatically generated tag for Cetak Pinjaman Detail
+  - name: Cetak Simpanan
+    description: Automatically generated tag for Cetak Simpanan
+  - name: Data Barang
+    description: Automatically generated tag for Data Barang
+  - name: Home
+    description: Automatically generated tag for Home
+  - name: Jenis Akun
+    description: Automatically generated tag for Jenis Akun
+  - name: Jenis Angsuran
+    description: Automatically generated tag for Jenis Angsuran
+  - name: Jenis Kas
+    description: Automatically generated tag for Jenis Kas
+  - name: Jenis Simpanan
+    description: Automatically generated tag for Jenis Simpanan
+  - name: Lap Anggota
+    description: Automatically generated tag for Lap Anggota
+  - name: Lap Buku Besar
+    description: Automatically generated tag for Lap Buku Besar
+  - name: Lap Grafik
+    description: Automatically generated tag for Lap Grafik
+  - name: Lap Kas Anggota
+    description: Automatically generated tag for Lap Kas Anggota
+  - name: Lap Kas Pinjaman
+    description: Automatically generated tag for Lap Kas Pinjaman
+  - name: Lap Laba
+    description: Automatically generated tag for Lap Laba
+  - name: Lap Macet
+    description: Automatically generated tag for Lap Macet
+  - name: Lap Neraca
+    description: Automatically generated tag for Lap Neraca
+  - name: Lap Pinjaman
+    description: Automatically generated tag for Lap Pinjaman
+  - name: Lap Saldo
+    description: Automatically generated tag for Lap Saldo
+  - name: Lap Shu
+    description: Automatically generated tag for Lap Shu
+  - name: Lap Shu Anggota
+    description: Automatically generated tag for Lap Shu Anggota
+  - name: Lap Simpanan
+    description: Automatically generated tag for Lap Simpanan
+  - name: Lap Tempo
+    description: Automatically generated tag for Lap Tempo
+  - name: Lap Trans Kas
+    description: Automatically generated tag for Lap Trans Kas
+  - name: Login
+    description: Automatically generated tag for Login
+  - name: Member
+    description: Automatically generated tag for Member
+  - name: Pelunasan
+    description: Automatically generated tag for Pelunasan
+  - name: Pemasukan Kas
+    description: Automatically generated tag for Pemasukan Kas
+  - name: Penarikan
+    description: Automatically generated tag for Penarikan
+  - name: Pengajuan
+    description: Automatically generated tag for Pengajuan
+  - name: Pengeluaran Kas
+    description: Automatically generated tag for Pengeluaran Kas
+  - name: Profil
+    description: Automatically generated tag for Profil
+  - name: Simpanan Nota
+    description: Automatically generated tag for Simpanan Nota
+  - name: Suku Bunga
+    description: Automatically generated tag for Suku Bunga
+  - name: Transfer Kas
+    description: Automatically generated tag for Transfer Kas
+  - name: Ubah Password
+    description: Automatically generated tag for Ubah Password
+  - name: User
+    description: Automatically generated tag for User
+paths:
+
+  /login:
+    post:
+      security: []
+      tags:
+        - Authentication
+      summary: Login to application
+      description: Returns a ci_session cookie that must be used for subsequent requests.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                u_name:
+                  type: string
+                  description: Username
+                  example: admin
+                pass_word:
+                  type: string
+                  description: Password
+                  example: admin
+              required:
+                - u_name
+                - pass_word
+      responses:
+        '302':
+          description: Successful login, redirects to home and sets ci_session cookie.
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+                example: ci_session=...
+        '200':
+          description: Failed login, returns back to login form.
+  /api/loginApiKoperasi:
+    post:
+      tags:
+        - Authentication API Koperasi
+      summary: Login to get JWT Token
+      description: Returns a JWT token that must be used as Bearer token for subsequent requests.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                u_name:
+                  type: string
+                  description: Username
+                  example: admin
+                pass_word:
+                  type: string
+                  description: Password
+                  example: admin
+              required:
+                - u_name
+                - pass_word
+      responses:
+        '200':
+          description: Successful login
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  message:
+                    type: string
+                  token:
+                    type: string
+  
+  /anggota/ajaxList:
+    post:
+      tags:
+        - Anggota
+      summary: Get Data Anggota
+      description: Returns paginated list of members. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: false
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                page:
+                  type: integer
+                  default: 1
+                rows:
+                  type: integer
+                  default: 10
+                sort:
+                  type: string
+                  default: id
+                order:
+                  type: string
+                  default: asc
+                cari_nama:
+                  type: string
+      responses:
+        '200':
+          description: A list of members
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total:
+                    type: integer
+                  rows:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        id_anggota:
+                          type: string
+                        nama:
+                          type: string
+                        identitas:
+                          type: string
+
+  /anggota/create:
+    post:
+      tags:
+        - Anggota
+      summary: Create new Anggota
+      description: Creates a new member. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                nama:
+                  type: string
+                identitas:
+                  type: string
+                jk:
+                  type: string
+                  enum: [L, P]
+                tmp_lahir:
+                  type: string
+                tgl_lahir:
+                  type: string
+                  format: date
+                status:
+                  type: string
+                departement:
+                  type: string
+                pekerjaan:
+                  type: string
+                agama:
+                  type: string
+                alamat:
+                  type: string
+                kota:
+                  type: string
+                notelp:
+                  type: string
+                tgl_daftar:
+                  type: string
+                  format: date
+                jabatan_id:
+                  type: integer
+                aktif:
+                  type: string
+                  enum: [Y, N]
+                pass_word:
+                  type: string
+                file_pic:
+                  type: string
+                  format: binary
+              required:
+                - nama
+                - identitas
+      responses:
+        '200':
+          description: Creation result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  msg:
+                    type: string
+
+  /pemasukan_kas/ajaxList:
+    post:
+      tags:
+        - Transaksi Kas
+      summary: Pemasukan Kas
+      description: Returns paginated list of pemasukan kas transactions. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: A list of pemasukan kas
+
+  /pengeluaran_kas/ajaxList:
+    post:
+      tags:
+        - Transaksi Kas
+      summary: Pengeluaran Kas
+      description: Returns paginated list of pengeluaran kas transactions. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: A list of pengeluaran kas
+
+  /transfer_kas/ajaxList:
+    post:
+      tags:
+        - Transaksi Kas
+      summary: Transfer Kas
+      description: Returns paginated list of transfer kas transactions. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: A list of transfer kas
+
+  /simpanan/ajaxList:
+    post:
+      tags:
+        - Simpanan
+      summary: Setor Tunai
+      description: Returns paginated list of simpanan (setor tunai). Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: A list of simpanan
+
+  /penarikan/ajaxList:
+    post:
+      tags:
+        - Simpanan
+      summary: Penarikan Tunai
+      description: Returns paginated list of penarikan tunai transactions. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: A list of penarikan tunai
+
+  /pengajuan/ajax_pengajuan:
+    post:
+      tags:
+        - Pinjaman
+      summary: Data Pengajuan
+      description: Returns paginated list of pengajuan pinjaman. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: A list of pengajuan pinjaman
+
+  /pinjaman/ajaxList:
+    post:
+      tags:
+        - Pinjaman
+      summary: Data Pinjaman
+      description: Returns paginated list of data pinjaman. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: A list of data pinjaman
+
+  /angsuran/ajaxList:
+    post:
+      tags:
+        - Pinjaman
+      summary: Bayar Angsuran
+      description: Returns paginated list of bayar angsuran transactions. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: A list of bayar angsuran
+
+  /angsuran_lunas/ajaxList:
+    post:
+      tags:
+        - Pinjaman
+      summary: Pinjaman Lunas
+      description: Returns paginated list of pinjaman lunas. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: A list of pinjaman lunas
+
+  /login/logout:
+    get:
+      tags:
+        - Login
+      summary: GET login/logout
+      description: Endpoint for Login::logout. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member:
+    get:
+      tags:
+        - Member
+      summary: GET member
+      description: Endpoint for Member::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+    post:
+      tags:
+        - Member
+      summary: POST member
+      description: Endpoint for Member::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/view:
+    get:
+      tags:
+        - Member
+      summary: GET member/view
+      description: Endpoint for Member::view. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/pengajuan:
+    get:
+      tags:
+        - Member
+      summary: GET member/pengajuan
+      description: Endpoint for Member::pengajuan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/pengajuanBaru:
+    get:
+      tags:
+        - Member
+      summary: GET member/pengajuanBaru
+      description: Endpoint for Member::pengajuanBaru. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+    post:
+      tags:
+        - Member
+      summary: POST member/pengajuanBaru
+      description: Endpoint for Member::pengajuanBaru. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/pengajuan_baru:
+    get:
+      tags:
+        - Member
+      summary: GET member/pengajuan_baru
+      description: Endpoint for Member::pengajuanBaru. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+    post:
+      tags:
+        - Member
+      summary: POST member/pengajuan_baru
+      description: Endpoint for Member::pengajuanBaru. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/pengajuanBatal/{id}:
+    get:
+      tags:
+        - Member
+      summary: GET member/pengajuanBatal/(:num)
+      description: Endpoint for Member::pengajuanBatal/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /member/pengajuan_batal/{id}:
+    get:
+      tags:
+        - Member
+      summary: GET member/pengajuan_batal/(:num)
+      description: Endpoint for Member::pengajuanBatal/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /member/ajaxPengajuan:
+    post:
+      tags:
+        - Member
+      summary: POST member/ajaxPengajuan
+      description: Endpoint for Member::ajaxPengajuan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/ajax_pengajuan:
+    post:
+      tags:
+        - Member
+      summary: POST member/ajax_pengajuan
+      description: Endpoint for Member::ajaxPengajuan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/lapSimpanan:
+    get:
+      tags:
+        - Member
+      summary: GET member/lapSimpanan
+      description: Endpoint for Member::lapSimpanan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/lap_simpanan:
+    get:
+      tags:
+        - Member
+      summary: GET member/lap_simpanan
+      description: Endpoint for Member::lapSimpanan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/ajaxLapSimpanan:
+    post:
+      tags:
+        - Member
+      summary: POST member/ajaxLapSimpanan
+      description: Endpoint for Member::ajaxLapSimpanan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/ajax_lap_simpanan:
+    post:
+      tags:
+        - Member
+      summary: POST member/ajax_lap_simpanan
+      description: Endpoint for Member::ajaxLapSimpanan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/lapPinjaman:
+    get:
+      tags:
+        - Member
+      summary: GET member/lapPinjaman
+      description: Endpoint for Member::lapPinjaman. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/lap_pinjaman:
+    get:
+      tags:
+        - Member
+      summary: GET member/lap_pinjaman
+      description: Endpoint for Member::lapPinjaman. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/ajaxLapPinjaman:
+    post:
+      tags:
+        - Member
+      summary: POST member/ajaxLapPinjaman
+      description: Endpoint for Member::ajaxLapPinjaman. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/ajax_lap_pinjaman:
+    post:
+      tags:
+        - Member
+      summary: POST member/ajax_lap_pinjaman
+      description: Endpoint for Member::ajaxLapPinjaman. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/lapBayar:
+    get:
+      tags:
+        - Member
+      summary: GET member/lapBayar
+      description: Endpoint for Member::lapBayar. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/lap_bayar:
+    get:
+      tags:
+        - Member
+      summary: GET member/lap_bayar
+      description: Endpoint for Member::lapBayar. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/ajaxLapBayar:
+    post:
+      tags:
+        - Member
+      summary: POST member/ajaxLapBayar
+      description: Endpoint for Member::ajaxLapBayar. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/ajax_lap_bayar:
+    post:
+      tags:
+        - Member
+      summary: POST member/ajax_lap_bayar
+      description: Endpoint for Member::ajaxLapBayar. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/pinjamanDetil/{id}:
+    get:
+      tags:
+        - Member
+      summary: GET member/pinjamanDetil/(:num)
+      description: Endpoint for Member::pinjamanDetil/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /member/pinjaman_detil/{id}:
+    get:
+      tags:
+        - Member
+      summary: GET member/pinjaman_detil/(:num)
+      description: Endpoint for Member::pinjamanDetil/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /member/ubahPass:
+    get:
+      tags:
+        - Member
+      summary: GET member/ubahPass
+      description: Endpoint for Member::ubahPass. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+    post:
+      tags:
+        - Member
+      summary: POST member/ubahPass
+      description: Endpoint for Member::ubahPass. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/ubah_pass:
+    get:
+      tags:
+        - Member
+      summary: GET member/ubah_pass
+      description: Endpoint for Member::ubahPass. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+    post:
+      tags:
+        - Member
+      summary: POST member/ubah_pass
+      description: Endpoint for Member::ubahPass. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/ubahPic:
+    get:
+      tags:
+        - Member
+      summary: GET member/ubahPic
+      description: Endpoint for Member::ubahPic. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+    post:
+      tags:
+        - Member
+      summary: POST member/ubahPic
+      description: Endpoint for Member::ubahPic. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/ubah_pic:
+    get:
+      tags:
+        - Member
+      summary: GET member/ubah_pic
+      description: Endpoint for Member::ubahPic. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+    post:
+      tags:
+        - Member
+      summary: POST member/ubah_pic
+      description: Endpoint for Member::ubahPic. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/simulasi:
+    post:
+      tags:
+        - Member
+      summary: POST member/simulasi
+      description: Endpoint for Member::simulasi. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/edit:
+    post:
+      tags:
+        - Member
+      summary: POST member/edit
+      description: Endpoint for Member::edit. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /member/logout:
+    get:
+      tags:
+        - Member
+      summary: GET member/logout
+      description: Endpoint for Member::logout. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  //:
+    get:
+      tags:
+        - Home
+      summary: GET /
+      description: Endpoint for Home::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /home:
+    get:
+      tags:
+        - Home
+      summary: GET home
+      description: Endpoint for Home::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /home/noAkses:
+    get:
+      tags:
+        - Home
+      summary: GET home/noAkses
+      description: Endpoint for Home::noAkses. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /anggota:
+    get:
+      tags:
+        - Anggota
+      summary: GET anggota
+      description: Endpoint for Anggota::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /anggota/update/{id}:
+    post:
+      tags:
+        - Anggota
+      summary: POST anggota/update/(:num)
+      description: Endpoint for Anggota::update/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /anggota/delete:
+    post:
+      tags:
+        - Anggota
+      summary: POST anggota/delete
+      description: Endpoint for Anggota::delete. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /anggota/import:
+    get:
+      tags:
+        - Anggota
+      summary: GET anggota/import
+      description: Endpoint for Anggota::import. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+    post:
+      tags:
+        - Anggota
+      summary: POST anggota/import
+      description: Endpoint for Anggota::import. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /anggota/importDb:
+    post:
+      tags:
+        - Anggota
+      summary: POST anggota/importDb
+      description: Endpoint for Anggota::importDb. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /anggota/import_db:
+    post:
+      tags:
+        - Anggota
+      summary: POST anggota/import_db
+      description: Endpoint for Anggota::importDb. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /anggota/importBatal:
+    get:
+      tags:
+        - Anggota
+      summary: GET anggota/importBatal
+      description: Endpoint for Anggota::importBatal. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /anggota/import_batal:
+    get:
+      tags:
+        - Anggota
+      summary: GET anggota/import_batal
+      description: Endpoint for Anggota::importBatal. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /simpanan:
+    get:
+      tags:
+        - Simpanan
+      summary: GET simpanan
+      description: Endpoint for Simpanan::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /simpanan/listAnggota:
+    post:
+      tags:
+        - Simpanan
+      summary: POST simpanan/listAnggota
+      description: Endpoint for Simpanan::listAnggota. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /simpanan/getAnggotaById:
+    post:
+      tags:
+        - Simpanan
+      summary: POST simpanan/getAnggotaById
+      description: Endpoint for Simpanan::getAnggotaById. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /simpanan/getJenisSimpanan:
+    post:
+      tags:
+        - Simpanan
+      summary: POST simpanan/getJenisSimpanan
+      description: Endpoint for Simpanan::getJenisSimpanan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /simpanan/create:
+    post:
+      tags:
+        - Simpanan
+      summary: POST simpanan/create
+      description: Endpoint for Simpanan::create. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /simpanan/update/{id}:
+    post:
+      tags:
+        - Simpanan
+      summary: POST simpanan/update/(:num)
+      description: Endpoint for Simpanan::update/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /simpanan/delete:
+    post:
+      tags:
+        - Simpanan
+      summary: POST simpanan/delete
+      description: Endpoint for Simpanan::delete. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /simpanan/cetakLaporan:
+    get:
+      tags:
+        - Simpanan
+      summary: GET simpanan/cetakLaporan
+      description: Endpoint for Simpanan::cetakLaporan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /simpanan/ajax_list:
+    post:
+      tags:
+        - Simpanan
+      summary: POST simpanan/ajax_list
+      description: Endpoint for Simpanan::ajaxList. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /simpanan/list_anggota:
+    post:
+      tags:
+        - Simpanan
+      summary: POST simpanan/list_anggota
+      description: Endpoint for Simpanan::listAnggota. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /simpanan/cetak_laporan:
+    get:
+      tags:
+        - Simpanan
+      summary: GET simpanan/cetak_laporan
+      description: Endpoint for Simpanan::cetakLaporan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /simpanan_nota:
+    get:
+      tags:
+        - Simpanan Nota
+      summary: GET simpanan_nota
+      description: Endpoint for SimpananNota::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /penarikan:
+    get:
+      tags:
+        - Penarikan
+      summary: GET penarikan
+      description: Endpoint for Penarikan::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /penarikan/listAnggota:
+    post:
+      tags:
+        - Penarikan
+      summary: POST penarikan/listAnggota
+      description: Endpoint for Penarikan::listAnggota. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /penarikan/getAnggotaById:
+    post:
+      tags:
+        - Penarikan
+      summary: POST penarikan/getAnggotaById
+      description: Endpoint for Penarikan::getAnggotaById. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /penarikan/getJenisSimpanan:
+    post:
+      tags:
+        - Penarikan
+      summary: POST penarikan/getJenisSimpanan
+      description: Endpoint for Penarikan::getJenisSimpanan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /penarikan/create:
+    post:
+      tags:
+        - Penarikan
+      summary: POST penarikan/create
+      description: Endpoint for Penarikan::create. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /penarikan/update/{id}:
+    post:
+      tags:
+        - Penarikan
+      summary: POST penarikan/update/(:num)
+      description: Endpoint for Penarikan::update/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /penarikan/delete:
+    post:
+      tags:
+        - Penarikan
+      summary: POST penarikan/delete
+      description: Endpoint for Penarikan::delete. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /penarikan/cetakLaporan:
+    get:
+      tags:
+        - Penarikan
+      summary: GET penarikan/cetakLaporan
+      description: Endpoint for Penarikan::cetakLaporan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /penarikan/ajax_list:
+    post:
+      tags:
+        - Penarikan
+      summary: POST penarikan/ajax_list
+      description: Endpoint for Penarikan::ajaxList. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /penarikan/list_anggota:
+    post:
+      tags:
+        - Penarikan
+      summary: POST penarikan/list_anggota
+      description: Endpoint for Penarikan::listAnggota. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /penarikan/cetak_laporan:
+    get:
+      tags:
+        - Penarikan
+      summary: GET penarikan/cetak_laporan
+      description: Endpoint for Penarikan::cetakLaporan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pinjaman:
+    get:
+      tags:
+        - Pinjaman
+      summary: GET pinjaman
+      description: Endpoint for Pinjaman::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pinjaman/listAnggota:
+    post:
+      tags:
+        - Pinjaman
+      summary: POST pinjaman/listAnggota
+      description: Endpoint for Pinjaman::listAnggota. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pinjaman/getAnggotaById:
+    post:
+      tags:
+        - Pinjaman
+      summary: POST pinjaman/getAnggotaById
+      description: Endpoint for Pinjaman::getAnggotaById. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pinjaman/getJenisBarang:
+    post:
+      tags:
+        - Pinjaman
+      summary: POST pinjaman/getJenisBarang
+      description: Endpoint for Pinjaman::getJenisBarang. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pinjaman/create:
+    post:
+      tags:
+        - Pinjaman
+      summary: POST pinjaman/create
+      description: Endpoint for Pinjaman::create. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pinjaman/update/{id}:
+    post:
+      tags:
+        - Pinjaman
+      summary: POST pinjaman/update/(:num)
+      description: Endpoint for Pinjaman::update/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /pinjaman/delete:
+    post:
+      tags:
+        - Pinjaman
+      summary: POST pinjaman/delete
+      description: Endpoint for Pinjaman::delete. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pinjaman/ajax_list:
+    post:
+      tags:
+        - Pinjaman
+      summary: POST pinjaman/ajax_list
+      description: Endpoint for Pinjaman::ajaxList. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pinjaman/list_anggota:
+    post:
+      tags:
+        - Pinjaman
+      summary: POST pinjaman/list_anggota
+      description: Endpoint for Pinjaman::listAnggota. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /bayar:
+    get:
+      tags:
+        - Bayar
+      summary: GET bayar
+      description: Endpoint for Bayar::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /bayar/ajaxList:
+    post:
+      tags:
+        - Bayar
+      summary: POST bayar/ajaxList
+      description: Endpoint for Bayar::ajaxList. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /bayar/ajax_list:
+    post:
+      tags:
+        - Bayar
+      summary: POST bayar/ajax_list
+      description: Endpoint for Bayar::ajaxList. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pemasukan_kas:
+    get:
+      tags:
+        - Pemasukan Kas
+      summary: GET pemasukan_kas
+      description: Endpoint for PemasukanKas::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pemasukan_kas/create:
+    post:
+      tags:
+        - Pemasukan Kas
+      summary: POST pemasukan_kas/create
+      description: Endpoint for PemasukanKas::create. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pemasukan_kas/update/{id}:
+    post:
+      tags:
+        - Pemasukan Kas
+      summary: POST pemasukan_kas/update/(:num)
+      description: Endpoint for PemasukanKas::update/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /pemasukan_kas/delete:
+    post:
+      tags:
+        - Pemasukan Kas
+      summary: POST pemasukan_kas/delete
+      description: Endpoint for PemasukanKas::delete. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pemasukan_kas/cetakLaporan:
+    get:
+      tags:
+        - Pemasukan Kas
+      summary: GET pemasukan_kas/cetakLaporan
+      description: Endpoint for PemasukanKas::cetakLaporan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pemasukan_kas/ajax_list:
+    post:
+      tags:
+        - Pemasukan Kas
+      summary: POST pemasukan_kas/ajax_list
+      description: Endpoint for PemasukanKas::ajaxList. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pemasukan_kas/cetak_laporan:
+    get:
+      tags:
+        - Pemasukan Kas
+      summary: GET pemasukan_kas/cetak_laporan
+      description: Endpoint for PemasukanKas::cetakLaporan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pengeluaran_kas:
+    get:
+      tags:
+        - Pengeluaran Kas
+      summary: GET pengeluaran_kas
+      description: Endpoint for PengeluaranKas::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pengeluaran_kas/create:
+    post:
+      tags:
+        - Pengeluaran Kas
+      summary: POST pengeluaran_kas/create
+      description: Endpoint for PengeluaranKas::create. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pengeluaran_kas/update/{id}:
+    post:
+      tags:
+        - Pengeluaran Kas
+      summary: POST pengeluaran_kas/update/(:num)
+      description: Endpoint for PengeluaranKas::update/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /pengeluaran_kas/delete:
+    post:
+      tags:
+        - Pengeluaran Kas
+      summary: POST pengeluaran_kas/delete
+      description: Endpoint for PengeluaranKas::delete. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pengeluaran_kas/cetakLaporan:
+    get:
+      tags:
+        - Pengeluaran Kas
+      summary: GET pengeluaran_kas/cetakLaporan
+      description: Endpoint for PengeluaranKas::cetakLaporan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pengeluaran_kas/ajax_list:
+    post:
+      tags:
+        - Pengeluaran Kas
+      summary: POST pengeluaran_kas/ajax_list
+      description: Endpoint for PengeluaranKas::ajaxList. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pengeluaran_kas/cetak_laporan:
+    get:
+      tags:
+        - Pengeluaran Kas
+      summary: GET pengeluaran_kas/cetak_laporan
+      description: Endpoint for PengeluaranKas::cetakLaporan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /transfer_kas:
+    get:
+      tags:
+        - Transfer Kas
+      summary: GET transfer_kas
+      description: Endpoint for TransferKas::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /transfer_kas/create:
+    post:
+      tags:
+        - Transfer Kas
+      summary: POST transfer_kas/create
+      description: Endpoint for TransferKas::create. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /transfer_kas/update/{id}:
+    post:
+      tags:
+        - Transfer Kas
+      summary: POST transfer_kas/update/(:num)
+      description: Endpoint for TransferKas::update/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /transfer_kas/delete:
+    post:
+      tags:
+        - Transfer Kas
+      summary: POST transfer_kas/delete
+      description: Endpoint for TransferKas::delete. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /transfer_kas/cetakLaporan:
+    get:
+      tags:
+        - Transfer Kas
+      summary: GET transfer_kas/cetakLaporan
+      description: Endpoint for TransferKas::cetakLaporan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /transfer_kas/ajax_list:
+    post:
+      tags:
+        - Transfer Kas
+      summary: POST transfer_kas/ajax_list
+      description: Endpoint for TransferKas::ajaxList. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /transfer_kas/cetak_laporan:
+    get:
+      tags:
+        - Transfer Kas
+      summary: GET transfer_kas/cetak_laporan
+      description: Endpoint for TransferKas::cetakLaporan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /angsuran_detail/index/{id}:
+    get:
+      tags:
+        - Angsuran Detail
+      summary: GET angsuran_detail/index/(:num)
+      description: Endpoint for AngsuranDetail::index/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /angsuran_detail/get_ags_ke/{id}:
+    post:
+      tags:
+        - Angsuran Detail
+      summary: POST angsuran_detail/get_ags_ke/(:num)
+      description: Endpoint for AngsuranDetail::get_ags_ke/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /angsuran:
+    get:
+      tags:
+        - Angsuran
+      summary: GET angsuran
+      description: Endpoint for Angsuran::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /angsuran/index/{id}:
+    get:
+      tags:
+        - Angsuran
+      summary: GET angsuran/index/(:num)
+      description: Endpoint for Angsuran::index/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /angsuran/ajax_list:
+    post:
+      tags:
+        - Angsuran
+      summary: POST angsuran/ajax_list
+      description: Endpoint for Angsuran::ajaxList. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /angsuran/get_ags_ke:
+    post:
+      tags:
+        - Angsuran
+      summary: POST angsuran/get_ags_ke
+      description: Endpoint for Angsuran::get_ags_ke. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /angsuran_lunas:
+    get:
+      tags:
+        - Angsuran Lunas
+      summary: GET angsuran_lunas
+      description: Endpoint for AngsuranLunas::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /angsuran_lunas/ajax_list:
+    post:
+      tags:
+        - Angsuran Lunas
+      summary: POST angsuran_lunas/ajax_list
+      description: Endpoint for AngsuranLunas::ajaxList. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /angsuran_lunas/create:
+    post:
+      tags:
+        - Angsuran Lunas
+      summary: POST angsuran_lunas/create
+      description: Endpoint for AngsuranLunas::create. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /angsuran_lunas/delete:
+    post:
+      tags:
+        - Angsuran Lunas
+      summary: POST angsuran_lunas/delete
+      description: Endpoint for AngsuranLunas::delete. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pelunasan:
+    get:
+      tags:
+        - Pelunasan
+      summary: GET pelunasan
+      description: Endpoint for Pelunasan::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pelunasan/ajaxList:
+    post:
+      tags:
+        - Pelunasan
+      summary: POST pelunasan/ajaxList
+      description: Endpoint for Pelunasan::ajaxList. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pelunasan/ajax_list:
+    post:
+      tags:
+        - Pelunasan
+      summary: POST pelunasan/ajax_list
+      description: Endpoint for Pelunasan::ajaxList. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pengajuan:
+    get:
+      tags:
+        - Pengajuan
+      summary: GET pengajuan
+      description: Endpoint for Pengajuan::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pengajuan/aksi:
+    post:
+      tags:
+        - Pengajuan
+      summary: POST pengajuan/aksi
+      description: Endpoint for Pengajuan::aksi. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /pengajuan/edit:
+    post:
+      tags:
+        - Pengajuan
+      summary: POST pengajuan/edit
+      description: Endpoint for Pengajuan::edit. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_anggota:
+    get:
+      tags:
+        - Lap Anggota
+      summary: GET lap_anggota
+      description: Endpoint for LapAnggota::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_anggota/cetak:
+    get:
+      tags:
+        - Lap Anggota
+      summary: GET lap_anggota/cetak
+      description: Endpoint for LapAnggota::cetak. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_kas_anggota:
+    get:
+      tags:
+        - Lap Kas Anggota
+      summary: GET lap_kas_anggota
+      description: Endpoint for LapKasAnggota::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_kas_anggota/cetak_laporan:
+    get:
+      tags:
+        - Lap Kas Anggota
+      summary: GET lap_kas_anggota/cetak_laporan
+      description: Endpoint for LapKasAnggota::cetak_laporan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_simpanan:
+    get:
+      tags:
+        - Lap Simpanan
+      summary: GET lap_simpanan
+      description: Endpoint for LapSimpanan::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_simpanan/cetak:
+    get:
+      tags:
+        - Lap Simpanan
+      summary: GET lap_simpanan/cetak
+      description: Endpoint for LapSimpanan::cetak. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_kas_pinjaman:
+    get:
+      tags:
+        - Lap Kas Pinjaman
+      summary: GET lap_kas_pinjaman
+      description: Endpoint for LapKasPinjaman::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_kas_pinjaman/cetak:
+    get:
+      tags:
+        - Lap Kas Pinjaman
+      summary: GET lap_kas_pinjaman/cetak
+      description: Endpoint for LapKasPinjaman::cetak. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_pinjaman:
+    get:
+      tags:
+        - Lap Pinjaman
+      summary: GET lap_pinjaman
+      description: Endpoint for LapPinjaman::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_pinjaman/cetak_laporan:
+    get:
+      tags:
+        - Lap Pinjaman
+      summary: GET lap_pinjaman/cetak_laporan
+      description: Endpoint for LapPinjaman::cetak_laporan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_tempo:
+    get:
+      tags:
+        - Lap Tempo
+      summary: GET lap_tempo
+      description: Endpoint for LapTempo::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_tempo/cetak:
+    get:
+      tags:
+        - Lap Tempo
+      summary: GET lap_tempo/cetak
+      description: Endpoint for LapTempo::cetak. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_macet:
+    get:
+      tags:
+        - Lap Macet
+      summary: GET lap_macet
+      description: Endpoint for LapMacet::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_macet/cetak:
+    get:
+      tags:
+        - Lap Macet
+      summary: GET lap_macet/cetak
+      description: Endpoint for LapMacet::cetak. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_trans_kas:
+    get:
+      tags:
+        - Lap Trans Kas
+      summary: GET lap_trans_kas
+      description: Endpoint for LapTransKas::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_trans_kas/cetak:
+    get:
+      tags:
+        - Lap Trans Kas
+      summary: GET lap_trans_kas/cetak
+      description: Endpoint for LapTransKas::cetak. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_buku_besar:
+    get:
+      tags:
+        - Lap Buku Besar
+      summary: GET lap_buku_besar
+      description: Endpoint for LapBukuBesar::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_buku_besar/cetak:
+    get:
+      tags:
+        - Lap Buku Besar
+      summary: GET lap_buku_besar/cetak
+      description: Endpoint for LapBukuBesar::cetak. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_neraca:
+    get:
+      tags:
+        - Lap Neraca
+      summary: GET lap_neraca
+      description: Endpoint for LapNeraca::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_neraca/cetak:
+    get:
+      tags:
+        - Lap Neraca
+      summary: GET lap_neraca/cetak
+      description: Endpoint for LapNeraca::cetak. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_saldo:
+    get:
+      tags:
+        - Lap Saldo
+      summary: GET lap_saldo
+      description: Endpoint for LapSaldo::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_saldo/cetak:
+    get:
+      tags:
+        - Lap Saldo
+      summary: GET lap_saldo/cetak
+      description: Endpoint for LapSaldo::cetak. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_laba:
+    get:
+      tags:
+        - Lap Laba
+      summary: GET lap_laba
+      description: Endpoint for LapLaba::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_laba/cetak:
+    get:
+      tags:
+        - Lap Laba
+      summary: GET lap_laba/cetak
+      description: Endpoint for LapLaba::cetak. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_shu:
+    get:
+      tags:
+        - Lap Shu
+      summary: GET lap_shu
+      description: Endpoint for LapShu::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_shu_anggota:
+    get:
+      tags:
+        - Lap Shu Anggota
+      summary: GET lap_shu_anggota
+      description: Endpoint for LapShuAnggota::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_shu_anggota/list_anggota:
+    post:
+      tags:
+        - Lap Shu Anggota
+      summary: POST lap_shu_anggota/list_anggota
+      description: Endpoint for LapShuAnggota::list_anggota. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+    get:
+      tags:
+        - Lap Shu Anggota
+      summary: GET lap_shu_anggota/list_anggota
+      description: Endpoint for LapShuAnggota::list_anggota. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_shu_anggota/cetak_laporan:
+    get:
+      tags:
+        - Lap Shu Anggota
+      summary: GET lap_shu_anggota/cetak_laporan
+      description: Endpoint for LapShuAnggota::cetak_laporan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_grafik:
+    get:
+      tags:
+        - Lap Grafik
+      summary: GET lap_grafik
+      description: Endpoint for LapGrafik::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /lap_grafik/cetak:
+    get:
+      tags:
+        - Lap Grafik
+      summary: GET lap_grafik/cetak
+      description: Endpoint for LapGrafik::cetak. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /cetak_simpanan/cetak/{id}:
+    get:
+      tags:
+        - Cetak Simpanan
+      summary: GET cetak_simpanan/cetak/(:num)
+      description: Endpoint for CetakSimpanan::cetak/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /cetak_penarikan/cetak/{id}:
+    get:
+      tags:
+        - Cetak Penarikan
+      summary: GET cetak_penarikan/cetak/(:num)
+      description: Endpoint for CetakPenarikan::cetak/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /cetak_pinjaman/cetak/{id}:
+    get:
+      tags:
+        - Cetak Pinjaman
+      summary: GET cetak_pinjaman/cetak/(:num)
+      description: Endpoint for CetakPinjaman::cetak/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /cetak_pinjaman_detail/cetak/{id}:
+    get:
+      tags:
+        - Cetak Pinjaman Detail
+      summary: GET cetak_pinjaman_detail/cetak/(:num)
+      description: Endpoint for CetakPinjamanDetail::cetak/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /cetak_angsuran/cetak/{id}:
+    get:
+      tags:
+        - Cetak Angsuran
+      summary: GET cetak_angsuran/cetak/(:num)
+      description: Endpoint for CetakAngsuran::cetak/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /cetak_lunas/cetak/{id}:
+    get:
+      tags:
+        - Cetak Lunas
+      summary: GET cetak_lunas/cetak/(:num)
+      description: Endpoint for CetakLunas::cetak/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /cetak_pengajuan/cetak/{id}:
+    get:
+      tags:
+        - Cetak Pengajuan
+      summary: GET cetak_pengajuan/cetak/(:num)
+      description: Endpoint for CetakPengajuan::cetak/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /cetak_pengajuan/laporan:
+    get:
+      tags:
+        - Cetak Pengajuan
+      summary: GET cetak_pengajuan/laporan
+      description: Endpoint for CetakPengajuan::laporan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /cetak/index:
+    get:
+      tags:
+        - Cetak
+      summary: GET cetak/index
+      description: Endpoint for Cetak::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /jenis_simpanan:
+    get:
+      tags:
+        - Jenis Simpanan
+      summary: GET jenis_simpanan
+      description: Endpoint for JenisSimpanan::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /jenis_simpanan/ajaxList:
+    post:
+      tags:
+        - Jenis Simpanan
+      summary: POST jenis_simpanan/ajaxList
+      description: Endpoint for JenisSimpanan::ajaxList. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /jenis_simpanan/create:
+    post:
+      tags:
+        - Jenis Simpanan
+      summary: POST jenis_simpanan/create
+      description: Endpoint for JenisSimpanan::create. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /jenis_simpanan/update/{id}:
+    post:
+      tags:
+        - Jenis Simpanan
+      summary: POST jenis_simpanan/update/(:num)
+      description: Endpoint for JenisSimpanan::update/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /jenis_simpanan/delete:
+    post:
+      tags:
+        - Jenis Simpanan
+      summary: POST jenis_simpanan/delete
+      description: Endpoint for JenisSimpanan::delete. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /jenis_akun:
+    get:
+      tags:
+        - Jenis Akun
+      summary: GET jenis_akun
+      description: Endpoint for JenisAkun::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /jenis_akun/ajaxList:
+    post:
+      tags:
+        - Jenis Akun
+      summary: POST jenis_akun/ajaxList
+      description: Endpoint for JenisAkun::ajaxList. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /jenis_akun/create:
+    post:
+      tags:
+        - Jenis Akun
+      summary: POST jenis_akun/create
+      description: Endpoint for JenisAkun::create. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /jenis_akun/update/{id}:
+    post:
+      tags:
+        - Jenis Akun
+      summary: POST jenis_akun/update/(:num)
+      description: Endpoint for JenisAkun::update/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /jenis_akun/delete:
+    post:
+      tags:
+        - Jenis Akun
+      summary: POST jenis_akun/delete
+      description: Endpoint for JenisAkun::delete. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /jenis_kas:
+    get:
+      tags:
+        - Jenis Kas
+      summary: GET jenis_kas
+      description: Endpoint for JenisKas::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /jenis_kas/ajaxList:
+    post:
+      tags:
+        - Jenis Kas
+      summary: POST jenis_kas/ajaxList
+      description: Endpoint for JenisKas::ajaxList. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /jenis_kas/create:
+    post:
+      tags:
+        - Jenis Kas
+      summary: POST jenis_kas/create
+      description: Endpoint for JenisKas::create. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /jenis_kas/update/{id}:
+    post:
+      tags:
+        - Jenis Kas
+      summary: POST jenis_kas/update/(:num)
+      description: Endpoint for JenisKas::update/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /jenis_kas/delete:
+    post:
+      tags:
+        - Jenis Kas
+      summary: POST jenis_kas/delete
+      description: Endpoint for JenisKas::delete. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /jenis_angsuran:
+    get:
+      tags:
+        - Jenis Angsuran
+      summary: GET jenis_angsuran
+      description: Endpoint for JenisAngsuran::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /jenis_angsuran/ajaxList:
+    post:
+      tags:
+        - Jenis Angsuran
+      summary: POST jenis_angsuran/ajaxList
+      description: Endpoint for JenisAngsuran::ajaxList. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /jenis_angsuran/create:
+    post:
+      tags:
+        - Jenis Angsuran
+      summary: POST jenis_angsuran/create
+      description: Endpoint for JenisAngsuran::create. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /jenis_angsuran/update/{id}:
+    post:
+      tags:
+        - Jenis Angsuran
+      summary: POST jenis_angsuran/update/(:num)
+      description: Endpoint for JenisAngsuran::update/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /jenis_angsuran/delete:
+    post:
+      tags:
+        - Jenis Angsuran
+      summary: POST jenis_angsuran/delete
+      description: Endpoint for JenisAngsuran::delete. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /user:
+    get:
+      tags:
+        - User
+      summary: GET user
+      description: Endpoint for User::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /user/ajaxList:
+    post:
+      tags:
+        - User
+      summary: POST user/ajaxList
+      description: Endpoint for User::ajaxList. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /user/create:
+    post:
+      tags:
+        - User
+      summary: POST user/create
+      description: Endpoint for User::create. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /user/update/{id}:
+    post:
+      tags:
+        - User
+      summary: POST user/update/(:num)
+      description: Endpoint for User::update/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /user/delete:
+    post:
+      tags:
+        - User
+      summary: POST user/delete
+      description: Endpoint for User::delete. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /profil:
+    get:
+      tags:
+        - Profil
+      summary: GET profil
+      description: Endpoint for Profil::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /profil/simpan:
+    post:
+      tags:
+        - Profil
+      summary: POST profil/simpan
+      description: Endpoint for Profil::simpan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /suku_bunga:
+    get:
+      tags:
+        - Suku Bunga
+      summary: GET suku_bunga
+      description: Endpoint for SukuBunga::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /suku_bunga/simpan:
+    post:
+      tags:
+        - Suku Bunga
+      summary: POST suku_bunga/simpan
+      description: Endpoint for SukuBunga::simpan. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /data_barang:
+    get:
+      tags:
+        - Data Barang
+      summary: GET data_barang
+      description: Endpoint for DataBarang::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /data_barang/ajaxList:
+    post:
+      tags:
+        - Data Barang
+      summary: POST data_barang/ajaxList
+      description: Endpoint for DataBarang::ajaxList. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /data_barang/create:
+    post:
+      tags:
+        - Data Barang
+      summary: POST data_barang/create
+      description: Endpoint for DataBarang::create. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /data_barang/update/{id}:
+    post:
+      tags:
+        - Data Barang
+      summary: POST data_barang/update/(:num)
+      description: Endpoint for DataBarang::update/$1. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+
+  /data_barang/delete:
+    post:
+      tags:
+        - Data Barang
+      summary: POST data_barang/delete
+      description: Endpoint for DataBarang::delete. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /ubah_password:
+    get:
+      tags:
+        - Ubah Password
+      summary: GET ubah_password
+      description: Endpoint for UbahPassword::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+    post:
+      tags:
+        - Ubah Password
+      summary: POST ubah_password
+      description: Endpoint for UbahPassword::index. Requires active session cookie.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+
+  /api/koperasi/kas/pemasukan:
+    post:
+      tags:
+        - API Koperasi
+      summary: Create data
+      description: Menambahkan data baru
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tgl_transaksi:
+                  type: string
+                  example: '2026-07-02'
+                jumlah:
+                  type: string
+                  example: '1500000'
+                ket:
+                  type: string
+                  example: 'Setoran dari PT Koperasi'
+                kas_id:
+                  type: string
+                  example: '1'
+                akun_id:
+                  type: string
+                  example: '1'
+      responses:
+        '201':
+          description: Berhasil dibuat
+    get:
+      tags:
+        - Transaksi Kas
+      summary: Pemasukan Kas
+      description: Menampilkan data pemasukan kas
+      responses:
+        '200':
+          description: Berhasil
+  /api/koperasi/kas/pengeluaran:
+    post:
+      tags:
+        - API Koperasi
+      summary: Create data
+      description: Menambahkan data baru
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tgl_transaksi:
+                  type: string
+                  example: '2026-07-02'
+                jumlah:
+                  type: string
+                  example: '500000'
+                ket:
+                  type: string
+                  example: 'Pembelian alat tulis kantor'
+                kas_id:
+                  type: string
+                  example: '1'
+                akun_id:
+                  type: string
+                  example: '2'
+      responses:
+        '201':
+          description: Berhasil dibuat
+    get:
+      tags:
+        - Transaksi Kas
+      summary: Pengeluaran Kas
+      description: Menampilkan data pengeluaran kas
+      responses:
+        '200':
+          description: Berhasil
+  /api/koperasi/kas/transfer:
+    post:
+      tags:
+        - API Koperasi
+      summary: Create data
+      description: Menambahkan data baru
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tgl_transaksi:
+                  type: string
+                  example: '2026-07-02'
+                jumlah:
+                  type: string
+                  example: '1000000'
+                ket:
+                  type: string
+                  example: 'Transfer ke kas kecil'
+                dari_kas_id:
+                  type: string
+                  example: '1'
+                untuk_kas_id:
+                  type: string
+                  example: '2'
+      responses:
+        '201':
+          description: Berhasil dibuat
+    get:
+      tags:
+        - Transaksi Kas
+      summary: Transfer Kas
+      description: Menampilkan data transfer kas
+      responses:
+        '200':
+          description: Berhasil
+  /api/koperasi/simpanan/setor:
+    post:
+      tags:
+        - API Koperasi
+      summary: Create data
+      description: Menambahkan data baru
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tgl_transaksi:
+                  type: string
+                  example: '2026-07-02'
+                anggota_id:
+                  type: string
+                  example: '1'
+                jenis_id:
+                  type: string
+                  example: '41'
+                jumlah:
+                  type: string
+                  example: '250000'
+                keterangan:
+                  type: string
+                  example: 'Setor simpanan wajib'
+                kas_id:
+                  type: string
+                  example: '1'
+      responses:
+        '201':
+          description: Berhasil dibuat
+    get:
+      tags:
+        - Simpanan
+      summary: Setor Tunai
+      description: Menampilkan data setor tunai simpanan
+      responses:
+        '200':
+          description: Berhasil
+  /api/koperasi/simpanan/tarik:
+    post:
+      tags:
+        - API Koperasi
+      summary: Create data
+      description: Menambahkan data baru
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tgl_transaksi:
+                  type: string
+                  example: '2026-07-02'
+                anggota_id:
+                  type: string
+                  example: '1'
+                jenis_id:
+                  type: string
+                  example: '41'
+                jumlah:
+                  type: string
+                  example: '100000'
+                keterangan:
+                  type: string
+                  example: 'Tarik simpanan sukarela'
+                kas_id:
+                  type: string
+                  example: '1'
+      responses:
+        '201':
+          description: Berhasil dibuat
+    get:
+      tags:
+        - Simpanan
+      summary: Penarikan Tunai
+      description: Menampilkan data penarikan tunai simpanan
+      responses:
+        '200':
+          description: Berhasil
+  /api/koperasi/pinjaman/pengajuan:
+    post:
+      tags:
+        - API Koperasi
+      summary: Create data
+      description: Menambahkan data baru
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                anggota_id:
+                  type: string
+                  example: '1'
+                nominal:
+                  type: string
+                  example: '5000000'
+                jenis:
+                  type: string
+                  example: 'Biasa'
+                lama_ags:
+                  type: string
+                  example: '12'
+                keterangan:
+                  type: string
+                  example: 'Renovasi Rumah'
+      responses:
+        '201':
+          description: Berhasil dibuat
+    get:
+      tags:
+        - Pinjaman
+      summary: Data Pengajuan
+      description: Menampilkan data pengajuan pinjaman
+      responses:
+        '200':
+          description: Berhasil
+  /api/koperasi/pinjaman/data:
+    post:
+      tags:
+        - API Koperasi
+      summary: Create data
+      description: Menambahkan data baru
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tgl_pinjam:
+                  type: string
+                  example: '2026-07-02'
+                anggota_id:
+                  type: string
+                  example: '1'
+                barang_id:
+                  type: string
+                  example: '0'
+                lama_angsuran:
+                  type: string
+                  example: '12'
+                jumlah:
+                  type: string
+                  example: '5000000'
+                bunga:
+                  type: string
+                  example: '1.5'
+                biaya_adm:
+                  type: string
+                  example: '50000'
+                kas_id:
+                  type: string
+                  example: '1'
+                ket:
+                  type: string
+                  example: 'Pencairan Pinjaman Biasa'
+      responses:
+        '201':
+          description: Berhasil dibuat
+    get:
+      tags:
+        - Pinjaman
+      summary: Data Pinjaman
+      description: Menampilkan data pinjaman
+      responses:
+        '200':
+          description: Berhasil
+  /api/koperasi/pinjaman/angsuran:
+    post:
+      tags:
+        - API Koperasi
+      summary: Create data
+      description: Menambahkan data baru
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pinjam_id:
+                  type: string
+                  example: '1'
+                jml_bayar:
+                  type: string
+                  example: '500000'
+                denda_val:
+                  type: string
+                  example: '0'
+                tgl_bayar:
+                  type: string
+                  example: '2026-07-02'
+                kas_id:
+                  type: string
+                  example: '1'
+                ket_bayar:
+                  type: string
+                  example: 'Angsuran 1'
+      responses:
+        '201':
+          description: Berhasil dibuat
+    get:
+      tags:
+        - Pinjaman
+      summary: Bayar Angsuran
+      description: Menampilkan data angsuran pinjaman
+      responses:
+        '200':
+          description: Berhasil
+  /api/koperasi/pinjaman/lunas:
+    post:
+      tags:
+        - API Koperasi
+      summary: Create data
+      description: Menambahkan data baru
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pinjam_id:
+                  type: string
+                  example: '1'
+                jml_bayar:
+                  type: string
+                  example: '2000000'
+                denda_val:
+                  type: string
+                  example: '0'
+                tgl_bayar:
+                  type: string
+                  example: '2026-07-02'
+                kas_id:
+                  type: string
+                  example: '1'
+                ket_bayar:
+                  type: string
+                  example: 'Pelunasan Dipercepat'
+      responses:
+        '201':
+          description: Berhasil dibuat
+    get:
+      tags:
+        - Pinjaman
+      summary: Pinjam Lunas
+      description: Menampilkan data pinjaman yang sudah lunas
+      responses:
+        '200':
+          description: Berhasil
+  /api/koperasi/laporan/anggota:
+    get:
+      tags:
+        - API Koperasi
+      summary: Data Anggota
+      description: Menampilkan laporan data anggota
+      responses:
+        '200':
+          description: Berhasil
+  /api/koperasi/laporan/kas-anggota:
+    get:
+      tags:
+        - API Koperasi
+      summary: Kas Anggota
+      description: Menampilkan laporan kas anggota
+      responses:
+        '200':
+          description: Berhasil
+  /api/koperasi/laporan/jatuh-tempo:
+    get:
+      tags:
+        - API Koperasi
+      summary: Jatuh Tempo
+      description: Menampilkan laporan pinjaman jatuh tempo
+      responses:
+        '200':
+          description: Berhasil
+  /api/koperasi/laporan/kredit-macet:
+    get:
+      tags:
+        - API Koperasi
+      summary: Kredit Macet
+      description: Menampilkan laporan kredit macet
+      responses:
+        '200':
+          description: Berhasil
+  /api/koperasi/laporan/transaksi-kas:
+    get:
+      tags:
+        - API Koperasi
+      summary: Transaksi Kas
+      description: Menampilkan laporan transaksi kas
+      responses:
+        '200':
+          description: Berhasil
+  /api/koperasi/laporan/buku-besar:
+    get:
+      tags:
+        - API Koperasi
+      summary: Buku Besar
+      description: Menampilkan laporan buku besar
+      responses:
+        '200':
+          description: Berhasil
+  /api/koperasi/laporan/neraca-saldo:
+    get:
+      tags:
+        - API Koperasi
+      summary: Neraca Saldo
+      description: Menampilkan laporan neraca saldo
+      responses:
+        '200':
+          description: Berhasil
+  /api/koperasi/laporan/kas-simpanan:
+    get:
+      tags:
+        - API Koperasi
+      summary: Kas Simpanan
+      description: Menampilkan laporan kas simpanan
+      responses:
+        '200':
+          description: Berhasil
+  /api/koperasi/laporan/kas-pinjaman:
+    get:
+      tags:
+        - API Koperasi
+      summary: Kas Pinjaman
+      description: Menampilkan laporan kas pinjaman
+      responses:
+        '200':
+          description: Berhasil
+  /api/koperasi/laporan/saldo-kas:
+    get:
+      tags:
+        - API Koperasi
+      summary: Saldo Kas
+      description: Menampilkan laporan saldo kas
+      responses:
+        '200':
+          description: Berhasil
+  /api/koperasi/laporan/laba-rugi:
+    get:
+      tags:
+        - API Koperasi
+      summary: Laba Rugi
+      description: Menampilkan laporan laba rugi
+      responses:
+        '200':
+          description: Berhasil
+  /api/koperasi/laporan/shu:
+    get:
+      tags:
+        - API Koperasi
+      summary: SHU
+      description: Menampilkan laporan SHU
+      responses:
+        '200':
+          description: Berhasil
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: PHP Session cookie for CodeIgniter. You must authenticate first using the /login endpoint.
